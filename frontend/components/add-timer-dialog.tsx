@@ -14,7 +14,6 @@ import {
 import { Input } from '@frontend/components/ui/input';
 import { Label } from '@frontend/components/ui/label';
 import { Plus, Check, AlertCircle } from 'lucide-react';
-import { FieldGroup, Field, FieldLabel } from '@frontend/components/ui/field';
 
 import type { AudioTrack } from '@models/types';
 import { AudioManagerDialog } from '@frontend/components/audio-manager-dialog';
@@ -75,18 +74,16 @@ export function AddTimerDialog({ onAdd }: AddTimerDialogProps) {
           <DialogDescription>Set up a timer to boost your productivity</DialogDescription>
         </DialogHeader>
         <div className="space-y-6 py-4">
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="name" className="font-semibold">What are you timing?</FieldLabel>
-              <Input
-                id="name"
-                placeholder="e.g., Deep Work, Exercise, Reading"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="text-base rounded-lg border-slate-200 dark:border-slate-700 focus:ring-primary"
-              />
-            </Field>
-          </FieldGroup>
+          <div className="space-y-2">
+            <Label htmlFor="name" className="text-sm font-semibold">What are you timing?</Label>
+            <Input
+              id="name"
+              placeholder="e.g., Deep Work, Exercise, Reading"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="text-base rounded-lg border-slate-200 dark:border-slate-700 focus:ring-primary"
+            />
+          </div>
 
           <div>
             <Label className="text-sm font-semibold mb-3 block">Set Duration</Label>

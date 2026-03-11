@@ -178,14 +178,14 @@ export function AudioManagerDialog({
         <Button
           variant="outline"
           size="sm"
-          className={`gap-2 rounded-lg text-xs font-medium border transition-all ${
+          className={`w-full justify-start gap-2 rounded-lg text-xs font-medium border transition-all overflow-hidden ${
             selectedTrackId
               ? 'border-violet-400 bg-violet-50 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 dark:border-violet-500'
               : 'border-slate-200 dark:border-slate-700 hover:border-violet-400 hover:text-violet-600'
           }`}
         >
-          <Music className="w-3.5 h-3.5" />
-          {selectedTrack ? selectedTrack.name : triggerLabel}
+          <Music className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">{selectedTrack ? selectedTrack.name : triggerLabel}</span>
         </Button>
       </DialogTrigger>
 

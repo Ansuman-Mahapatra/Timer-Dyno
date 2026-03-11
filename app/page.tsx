@@ -13,6 +13,7 @@ import {
   calculateAnalytics,
   formatTime,
 } from '@backend/services/timerService';
+import { getAudioTracks } from '@backend/services/audioService';
 import { TimerCard } from '@frontend/components/timer-card';
 import { AddTimerDialog } from '@frontend/components/add-timer-dialog';
 import { History } from '@frontend/components/history';
@@ -52,6 +53,22 @@ export default function Home() {
     setTimers(savedTimers);
     setSessions(savedSessions);
     setAnalytics(calculateAnalytics());
+    
+    // Fetch audio tracks and restore the connections
+    getAudioTracks()
+      .then((tracks) => {
+        const restoredMap: Record<string, AudioTrack> = {};
+        for (const timer of savedTimers) {
+          if (timer.audioTrackId) {
+            const matchedTrack = tracks.find((t) => t.id === timer.audioTrackId);
+            if (matchedTrack) {
+              restoredMap[timer.id] = matchedTrack;
+            }
+          }
+        }
+        setTimerAudioMap(restoredMap);
+      })
+      .catch((err) => console.error('Error reloading audio tracks for timers:', err));
   }, []);
 
   // Update analytics when sessions change
@@ -200,10 +217,20 @@ export default function Home() {
   }, [toast]);
 
   const handleAudioSelect = useCallback((timerId: string, track: AudioTrack | null) => {
+    // 1. Update the local map so playback can change instantly
     setTimerAudioMap((prev) => {
       const next = { ...prev };
       if (track) { next[timerId] = track; } else { delete next[timerId]; }
       return next;
+    });
+
+    // 2. Update the actual Timer object and save to storage so it survives refresh
+    setTimers((prev) => {
+      const updated = prev.map((t) =>
+        t.id === timerId ? { ...t, audioTrackId: track?.id } : t
+      );
+      saveTimers(updated);
+      return updated;
     });
   }, []);
 
@@ -364,9 +391,23 @@ function NotificationPrompt() {
 
   useEffect(() => {
     if ('Notification' in window && Notification.permission === 'default') {
-      setShowPrompt(true);
+      const dismissed = localStorage.getItem('notification_prompt_dismissed');
+      if (!dismissed) {
+        setShowPrompt(true);
+      }
     }
   }, []);
+
+  const handleDismiss = () => {
+    localStorage.setItem('notification_prompt_dismissed', 'true');
+    setShowPrompt(false);
+  };
+
+  const handleEnable = () => {
+    Notification.requestPermission();
+    localStorage.setItem('notification_prompt_dismissed', 'true');
+    setShowPrompt(false);
+  };
 
   if (!showPrompt) return null;
 
@@ -374,16 +415,13 @@ function NotificationPrompt() {
     <div className="fixed bottom-4 right-4 bg-primary text-primary-foreground p-4 rounded-lg shadow-lg flex items-center gap-4 max-w-sm">
       <p className="text-sm">Enable notifications for timer alerts?</p>
       <button
-        onClick={() => {
-          Notification.requestPermission();
-          setShowPrompt(false);
-        }}
+        onClick={handleEnable}
         className="text-sm font-medium underline hover:opacity-80"
       >
         Enable
       </button>
       <button
-        onClick={() => setShowPrompt(false)}
+        onClick={handleDismiss}
         className="text-sm font-medium underline hover:opacity-80"
       >
         Skip
